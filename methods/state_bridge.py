@@ -389,8 +389,6 @@ class StateBridge:
             full_embeds = prompt_embeds
             full_mask = prompt_mask
 
-        input_len = full_embeds.shape[1]
-        
         # Hidden state capture via forward hook
         capture = None
         hook_handle = None
@@ -414,7 +412,7 @@ class StateBridge:
                 gen_outputs = self.model.model.generate(
                     inputs_embeds=full_embeds,
                     attention_mask=full_mask,
-                    max_new_tokens=input_len + self.max_new_tokens,
+                    max_new_tokens=self.max_new_tokens,
                     temperature=self.temperature,
                     top_p=self.top_p,
                     do_sample=True,
@@ -426,24 +424,15 @@ class StateBridge:
             if hook_handle is not None:
                 hook_handle.remove()
         
+        # Called with inputs_embeds and no input_ids, generate() returns only the new tokens.
         seqs = gen_outputs.sequences
-        total_len = seqs.shape[1]
-        actual_gen = total_len - full_embeds.shape[1] if total_len > full_embeds.shape[1] else total_len
-        
-        if total_len < input_len:
-            gen_len = total_len
-            gen_token_ids = seqs
-        else:
-            gen_len = total_len - input_len
-            gen_token_ids = seqs[:, input_len:] if gen_len > 0 else seqs[:, :0]
+        gen_len = seqs.shape[1]
+        actual_gen = gen_len
+        gen_token_ids = seqs
         
         texts = []
-        for idx, seq in enumerate(seqs):
-            if total_len < input_len:
-                new_tokens = seq
-            else:
-                new_tokens = seq[input_len:] if gen_len > 0 else seq
-            text = self.model.tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
+        for seq in seqs:
+            text = self.model.tokenizer.decode(seq, skip_special_tokens=True).strip()
             text = strip_thinking(text)
             texts.append(text)
         
