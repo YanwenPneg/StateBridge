@@ -106,7 +106,7 @@ print(result["prediction"], result["efficiency"]["alignment_time"])
 
 Key flags: `--max_prefix_tokens` (prefix length $K$, default 64), `--snap_ratio` (vocabulary anchoring $\alpha$, default 0.3), `--gpus`, `--limit`, `--seed`. Run `--help` for the full interface.
 
-A single configuration is tuned on MedQA with Qwen3-4B and applied unchanged to every other dataset and model. All results were produced on 2 NVIDIA A100-80G GPUs at temperature 0.6 and top-$p$ 0.95.
+All results were produced on 2 NVIDIA A100-80G GPUs at temperature 0.6 and top-$p$ 0.95.
 
 GPQA-Diamond and MedQA ship with the repository; the rest download from Hugging Face on first use. See [data/README.md](data/README.md) for provenance and licensing.
 
